@@ -1,0 +1,360 @@
+VERSION 5.00
+Object = "{71ED96E1-5967-46DB-BB10-BD36D6EC1412}#1.0#0"; "Mantenimientos.ocx"
+Object = "{CDE57A40-8B86-11D0-B3C6-00A0C90AEA82}#1.0#0"; "MSDATGRD.OCX"
+Begin VB.Form frmManMotivosMermas 
+   BorderStyle     =   1  'Fixed Single
+   Caption         =   "Mantenimiento Motivos de Mermas"
+   ClientHeight    =   4005
+   ClientLeft      =   45
+   ClientTop       =   330
+   ClientWidth     =   5340
+   LinkTopic       =   "Form1"
+   LockControls    =   -1  'True
+   MaxButton       =   0   'False
+   MinButton       =   0   'False
+   ScaleHeight     =   4005
+   ScaleWidth      =   5340
+   StartUpPosition =   2  'CenterScreen
+   Begin VB.Frame fraDatos 
+      Caption         =   "Datos"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      Height          =   645
+      Left            =   0
+      TabIndex        =   2
+      Top             =   2700
+      Width           =   5235
+      Begin VB.TextBox txtDes_MotMerm 
+         Height          =   285
+         Left            =   1770
+         MaxLength       =   50
+         TabIndex        =   4
+         Top             =   225
+         Width           =   3225
+      End
+      Begin VB.TextBox txtCod_MotMerm 
+         Height          =   285
+         Left            =   960
+         MaxLength       =   3
+         TabIndex        =   3
+         Top             =   225
+         Width           =   825
+      End
+      Begin VB.Label Label2 
+         AutoSize        =   -1  'True
+         Caption         =   "Motivo :"
+         Height          =   195
+         Left            =   135
+         TabIndex        =   5
+         Top             =   270
+         Width           =   570
+      End
+   End
+   Begin VB.Frame fraLista 
+      Caption         =   "Lista"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      Height          =   2670
+      Left            =   0
+      TabIndex        =   0
+      Top             =   0
+      Width           =   5235
+      Begin MSDataGridLib.DataGrid DGridLista 
+         Height          =   2220
+         Left            =   135
+         TabIndex        =   1
+         Top             =   315
+         Width           =   4965
+         _ExtentX        =   8758
+         _ExtentY        =   3916
+         _Version        =   393216
+         HeadLines       =   1
+         RowHeight       =   15
+         FormatLocked    =   -1  'True
+         BeginProperty HeadFont {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
+            Name            =   "MS Sans Serif"
+            Size            =   8.25
+            Charset         =   0
+            Weight          =   400
+            Underline       =   0   'False
+            Italic          =   0   'False
+            Strikethrough   =   0   'False
+         EndProperty
+         BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
+            Name            =   "MS Sans Serif"
+            Size            =   8.25
+            Charset         =   0
+            Weight          =   400
+            Underline       =   0   'False
+            Italic          =   0   'False
+            Strikethrough   =   0   'False
+         EndProperty
+         ColumnCount     =   2
+         BeginProperty Column00 
+            DataField       =   "Cod_MotMerm"
+            Caption         =   "Codigo"
+            BeginProperty DataFormat {6D835690-900B-11D0-9484-00A0C91110ED} 
+               Type            =   0
+               Format          =   ""
+               HaveTrueFalseNull=   0
+               FirstDayOfWeek  =   0
+               FirstWeekOfYear =   0
+               LCID            =   1033
+               SubFormatType   =   0
+            EndProperty
+         EndProperty
+         BeginProperty Column01 
+            DataField       =   "Des_MotMerm"
+            Caption         =   "Descripcion"
+            BeginProperty DataFormat {6D835690-900B-11D0-9484-00A0C91110ED} 
+               Type            =   0
+               Format          =   ""
+               HaveTrueFalseNull=   0
+               FirstDayOfWeek  =   0
+               FirstWeekOfYear =   0
+               LCID            =   1033
+               SubFormatType   =   0
+            EndProperty
+         EndProperty
+         SplitCount      =   1
+         BeginProperty Split0 
+            BeginProperty Column00 
+               ColumnWidth     =   1260.284
+            EndProperty
+            BeginProperty Column01 
+               ColumnWidth     =   3209.953
+            EndProperty
+         EndProperty
+      End
+   End
+   Begin Mantenimientos.MantFunc MantFunc1 
+      Height          =   540
+      Left            =   765
+      TabIndex        =   6
+      Top             =   3420
+      Width           =   3570
+      _ExtentX        =   6297
+      _ExtentY        =   953
+      Custom          =   $"frmManMotivosMermas.frx":0000
+      Orientacion     =   0
+      Style           =   0
+      Language        =   0
+      TypeImageList   =   0
+   End
+End
+Attribute VB_Name = "frmManMotivosMermas"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = True
+Attribute VB_Exposed = False
+Option Explicit
+Dim Strsql As String
+Dim sTipo As String
+Dim Rs_Lista As ADODB.Recordset
+
+Public Codigo As String, Descripcion As String
+
+Public Sub HABILITA_DATOS()
+    Me.txtCod_MotMerm.Enabled = True
+    Me.txtDes_MotMerm.Enabled = True
+End Sub
+
+Public Sub INHABILITA_DATOS()
+    Me.txtCod_MotMerm.Enabled = False
+    Me.txtDes_MotMerm.Enabled = False
+End Sub
+
+Sub CARGA_GRID()
+    Set Rs_Lista = New ADODB.Recordset
+    Rs_Lista.ActiveConnection = cCONNECT
+    Rs_Lista.CursorType = adOpenStatic
+    Rs_Lista.CursorLocation = adUseClient
+    Rs_Lista.LockType = adLockReadOnly
+    
+    'Esta cadena es para devolver el Codigo de Cliente
+    Strsql = "EXEC UP_SEL_CF_MOTMER "
+    
+    Rs_Lista.Open Strsql
+    Set DGridLista.DataSource = Rs_Lista
+
+    If Rs_Lista.RecordCount > 0 Then
+        HabilitaMant Me.MantFunc1, "ADICIONAR/MODIFICAR/ELIMINAR"
+        Call CARGA_DATOS
+    Else
+        HabilitaMant Me.MantFunc1, "ADICIONAR"
+        Call LIMPIA_DATOS
+    End If
+
+End Sub
+
+Public Sub CARGA_DATOS()
+    If Not Rs_Lista.BOF And Not Rs_Lista.EOF Then
+        Me.txtCod_MotMerm.Text = Rs_Lista("Cod_MotMerm").Value
+        Me.txtDes_MotMerm.Text = Rs_Lista("Des_MotMerm").Value
+    End If
+End Sub
+
+Public Sub LIMPIA_DATOS()
+    Me.txtCod_MotMerm.Text = ""
+    Me.txtDes_MotMerm.Text = ""
+End Sub
+
+Public Function VALIDA_DATOS() As Boolean
+    VALIDA_DATOS = True
+    If sTipo <> "D" Then
+        If sTipo = "I" Then
+            Strsql = "SELECT count(*) FROM CF_MOTMER WHERE Cod_MotMerm = '" & Trim(Me.txtCod_MotMerm.Text) & "'"
+            If DevuelveCampo(Strsql, cCONNECT) > 0 Then
+                VALIDA_DATOS = False
+                MsgBox "El Motivo a ingresar ya se encuentra registrado. Sirvase verificar", vbInformation, "Mensaje"
+                Exit Function
+            End If
+        End If
+    Else
+        Strsql = "SELECT COUNT(*) FROM CF_ORDPRO_MERMA WHERE Cod_MotMerma = '" & Trim(Me.txtCod_MotMerm.Text) & "'"
+        If DevuelveCampo(Strsql, cCONNECT) Then
+            VALIDA_DATOS = False
+            MsgBox "El Motivo a eliminar posee registros relacionados. Sirvase verificar", vbInformation, "Mensaje"
+            Exit Function
+        End If
+    End If
+End Function
+
+Sub SALVAR_DATOS()
+    Dim Con As New ADODB.Connection
+    Dim rs As New ADODB.Recordset
+    On Error GoTo Salvar_DatosErr
+    Dim Strsql As String
+    
+    Con.ConnectionString = cCONNECT
+    Con.Open
+    
+        Con.BeginTrans
+
+        Strsql = "EXEC UP_MAN_CF_MOTMER '" & _
+        sTipo & "','" & _
+        Trim(Me.txtCod_MotMerm.Text) & "','" & _
+        Trim(Me.txtDes_MotMerm.Text) & "'"
+        
+        Con.Execute Strsql
+       
+        Con.CommitTrans
+        
+        Mensaje kMESSAGE_INF_DATA_SAVE
+        
+    Exit Sub
+Salvar_DatosErr:
+    Con.RollbackTrans
+    Set Con = Nothing
+    ErrorHandler Err, "Salvar_Datos"
+End Sub
+
+Sub ELIMINAR_DATOS()
+ Dim Con As New ADODB.Connection
+    On Error GoTo Eliminar_DatosErr
+   
+    Con.ConnectionString = cCONNECT
+    Con.Open
+    Con.BeginTrans
+       
+        Strsql = "EXEC UP_MAN_CF_MOTMER '" & _
+        sTipo & "','" & _
+        Me.txtCod_MotMerm & "','" & _
+        Me.txtDes_MotMerm & "'"
+        
+        Con.Execute Strsql
+    
+    Con.CommitTrans
+    
+    Mensaje kMESSAGE_INF_DATA_DELETE
+    
+Exit Sub
+Eliminar_DatosErr:
+    Con.RollbackTrans
+    Set Con = Nothing
+    ErrorHandler Err, "Eliminar_Datos"
+
+End Sub
+
+Private Sub DGridLista_RowColChange(LastRow As Variant, ByVal LastCol As Integer)
+    Call Me.CARGA_DATOS
+End Sub
+
+Private Sub Form_Load()
+    Call FormateaGrid(DGridLista)
+    Call INHABILITA_DATOS
+End Sub
+
+Private Sub MantFunc1_ActionClick(ByVal Index As Integer, ByVal ActionType As Integer, ByVal ActionName As String)
+    Dim eliminar As Integer
+    Dim vRow As Long
+    Select Case ActionName
+        Case "ADICIONAR"
+            sTipo = "I"
+            Call LIMPIA_DATOS
+            Call HABILITA_DATOS
+            Me.txtCod_MotMerm.SetFocus
+            HabilitaMant Me.MantFunc1, "GRABAR/DESHACER"
+        Case "MODIFICAR"
+        
+            sTipo = "U"
+            Call HABILITA_DATOS
+            Me.txtCod_MotMerm.SetFocus
+            HabilitaMant Me.MantFunc1, "GRABAR/DESHACER"
+        Case "ELIMINAR"
+        
+            eliminar = MsgBox("¿Esta usted seguro de eliminar el registro seleccionado?", vbInformation + vbYesNo, "Combinación-Detalle")
+            If eliminar = vbYes Then
+                sTipo = "D"
+                If VALIDA_DATOS Then
+                    Call ELIMINAR_DATOS
+                    Call CARGA_GRID
+                    sTipo = ""
+                End If
+            End If
+        Case "GRABAR"
+            If VALIDA_DATOS Then
+                Call SALVAR_DATOS
+                Call CARGA_GRID
+                Call INHABILITA_DATOS
+                HabilitaMant Me.MantFunc1, "ADICIONAR/MODIFICAR/ELIMINAR"
+                sTipo = ""
+            End If
+        Case "DESHACER"
+            Call LIMPIA_DATOS
+            Call CARGA_DATOS
+            Call INHABILITA_DATOS
+            HabilitaMant Me.MantFunc1, "ADICIONAR/MODIFICAR/ELIMINAR"
+            sTipo = ""
+         Case "SALIR"
+            Unload Me
+    End Select
+End Sub
+
+Private Sub txtCod_MotMerm_KeyPress(KeyAscii As Integer)
+    If KeyAscii = 13 Then
+        txtDes_MotMerm.SetFocus
+    End If
+End Sub
+
+Private Sub txtDes_MotMerm_KeyPress(KeyAscii As Integer)
+    If KeyAscii = 13 Then
+        MantFunc1.SetFocus
+    End If
+End Sub
+
+
